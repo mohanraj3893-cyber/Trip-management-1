@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Industrial Visit Management</title>
+<style>
+    body {
+        font-family: 'Arial', sans-serif;
+        background: linear-gradient(135deg, #6a11cb, #2575fc);
+        color: #fff;
+        margin: 0;
+        padding: 0;
+    }
+
+    h1, h2 {
+        text-align: center;
+        text-shadow: 0 0 10px #fff;
+    }
+
+    .container {
+        width: 90%;
+        max-width: 1000px;
+        margin: 30px auto;
+        padding: 20px;
+        background: rgba(0,0,0,0.6);
+        border-radius: 15px;
+        box-shadow: 0 0 20px #fff;
+        animation: fadeIn 1s ease-in-out;
+        position: relative;
+    }
+
+    .login-form, .form-group {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    input[type="text"], input[type="password"], input[type="number"], input[type="date"] {
+        padding: 10px;
+        margin: 10px;
+        border-radius: 10px;
+        border: none;
+        outline: none;
+        width: 200px;
+        font-size: 16px;
+    }
+
+    button {
+        padding: 10px 20px;
+        margin: 10px;
+        border-radius: 10px;
+        border: none;
+        background: linear-gradient(45deg, #ff6a00, #ee0979);
+        color: #fff;
+        font-size: 16px;
+        cursor: pointer;
+        box-shadow: 0 0 10px #fff;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        transform: scale(1.1);
+        box-shadow: 0 0 20px #ff0;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+        background: rgba(255,255,255,0.1);
+    }
+
+    th, td {
+        padding: 10px;
+        text-align: center;
+        border: 1px solid #fff;
+    }
+
+    th {
+        background: rgba(255,255,255,0.2);
+        text-shadow: 0 0 5px #fff;
+    }
+
+    .glow {
+        text-shadow: 0 0 5px #fff, 0 0 10px #ff0, 0 0 20px #f0f, 0 0 30px #0ff;
+    }
+
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 10;
+        left: 0; top: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.8);
+        justify-content: center;
+        align-items: center;
+    }
+
+    .modal-content {
+        background: rgba(0,0,0,0.9);
+        padding: 20px;
+        border-radius: 15px;
+        text-align: center;
+        width: 300px;
+        box-shadow: 0 0 20px #fff;
+    }
+
+    .close {
+        float: right;
+        cursor: pointer;
+        font-size: 20px;
+        color: #ff0;
+        margin-top: -10px;
+    }
+
+    @keyframes fadeIn {
+        from {opacity: 0;}
+        to {opacity: 1;}
+    }
+</style>
+</head>
+<body>
+
+<div class="container" id="loginContainer">
+    <h1 class="glow">Industrial Visit Management</h1>
+    <div class="login-form">
+        <input type="text" id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Password">
+        <button onclick="login()">Login</button>
+    </div>
+</div>
+
+<div class="container" id="adminPanel" style="display:none;">
+    <h2>Admin Panel</h2>
+    <button onclick="openModal('collectionModal')">Add Collection</button>
+    <button onclick="openModal('expenseModal')">Add Expense</button>
+
+    <h3>Collection Summary</h3>
+    <table id="collectionTable">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Student Name</th>
+                <th>Amount</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+        <tfoot>
+            <tr>
+                <th colspan="2">Total Collection</th>
+                <th id="totalCollection">0</th>
+                <th></th>
+            </tr>
+        </tfoot>
+    </table>
+
+    <h3>Expense Summary</h3>
+    <table id="expenseTable">
+        <thead>
+            <tr>
+                <th>Expense Name</th>
+                <th>Amount</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+        <tfoot>
+            <tr>
+                <th>Balance</th>
+                <th id="balance">0</th>
+                <th></th>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<div class="container" id="studentPanel" style="display:none;">
+    <h2>Student Summary</h2>
+    <table id="studentCollectionTable">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Student Name</th>
+                <th>Amount</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+        <tfoot>
+            <tr>
+                <th colspan="2">Total Collection</th>
+                <th id="studentTotalCollection">0</th>
+            </tr>
+        </tfoot>
+    </table>
+
+    <table id="studentExpenseTable">
+        <thead>
+            <tr>
+                <th>Expense Name</th>
+                <th>Amount</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+        <tfoot>
+            <tr>
+                <th>Balance</th>
+                <th id="studentBalance">0</th>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<div class="modal" id="collectionModal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal('collectionModal')">&times;</span>
+        <h3>Add Collection</h3>
+        <div class="form-group">
+            <input type="date" id="colDate">
+            <input type="text" id="colStudent" placeholder="Student Name">
+            <input type="number" id="colAmount" placeholder="Amount">
+            <button onclick="saveCollection()">Save</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="expenseModal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal('expenseModal')">&times;</span>
+        <h3>Add Expense</h3>
+        <div class="form-group">
+            <input type="text" id="expName" placeholder="Expense Name">
+            <input type="number" id="expAmount" placeholder="Amount">
+            <button onclick="saveExpense()">Save</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const adminCreds = {username: "M", password: "D"};
+const studentCreds = {username: "S", password: "1234"};
+
+let collections = JSON.parse(localStorage.getItem('collections')) || [];
+let expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+
+let editIndex = null;
+let editType = null;
+
+function login() {
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+
+    if(username === adminCreds.username && password === adminCreds.password){
+        document.getElementById('loginContainer').style.display = 'none';
+        document.getElementById('adminPanel').style.display = 'block';
+        updateTables();
+    } else if(username === studentCreds.username && password === studentCreds.password){
+        document.getElementById('loginContainer').style.display = 'none';
+        document.getElementById('studentPanel').style.display = 'block';
+        updateStudentTables();
+    } else {
+        alert('Invalid Credentials!');
+    }
+}
+
+function openModal(id){ document.getElementById(id).style.display = 'flex'; }
+function closeModal(id){ document.getElementById(id).style.display = 'none'; clearModalInputs(); }
+function clearModalInputs(){ document.getElementById('colDate').value=''; document.getElementById('colStudent').value=''; document.getElementById('colAmount').value=''; document.getElementById('expName').value=''; document.getElementById('expAmount').value=''; editIndex=null; editType=null; }
+
+function saveCollection(){
+    const date=document.getElementById('colDate').value;
+    const student=document.getElementById('colStudent').value;
+    const amount=parseFloat(document.getElementById('colAmount').value);
+    if(date && student && !isNaN(amount)){
+        if(editIndex!==null && editType==='collection') collections[editIndex]={date,student,amount};
+        else collections.push({date,student,amount});
+        localStorage.setItem('collections',JSON.stringify(collections));
+        updateTables(); updateStudentTables(); closeModal('collectionModal');
+    } else alert('Please fill all collection fields');
+}
+
+function saveExpense(){
+    const name=document.getElementById('expName').value;
+    const amount=parseFloat(document.getElementById('expAmount').value);
+    if(name && !isNaN(amount)){
+        if(editIndex!==null && editType==='expense') expenses[editIndex]={name,amount};
+        else expenses.push({name,amount});
+        localStorage.setItem('expenses',JSON.stringify(expenses));
+        updateTables(); updateStudentTables(); closeModal('expenseModal');
+    } else alert('Please fill all expense fields');
+}
+
+function editCollection(index){ editIndex=index; editType='collection'; const c=collections[index]; document.getElementById('colDate').value=c.date; document.getElementById('colStudent').value=c.student; document.getElementById('colAmount').value=c.amount; openModal('collectionModal'); }
+function deleteCollection(index){ if(confirm("Are you sure to delete this collection?")){ collections.splice(index,1); localStorage.setItem('collections',JSON.stringify(collections)); updateTables(); updateStudentTables(); } }
+function editExpense(index){ editIndex=index; editType='expense'; const e=expenses[index]; document.getElementById('expName').value=e.name; document.getElementById('expAmount').value=e.amount; openModal('expenseModal'); }
+function deleteExpense(index){ if(confirm("Are you sure to delete this expense?")){ expenses.splice(index,1); localStorage.setItem('expenses',JSON.stringify(expenses)); updateTables(); updateStudentTables(); } }
+
+function updateTables(){
+    const colBody=document.querySelector('#collectionTable tbody'); colBody.innerHTML=''; let totalCol=0;
+    collections.forEach((c,index)=>{ totalCol+=c.amount; colBody.innerHTML+=`<tr><td>${c.date}</td><td>${c.student}</td><td>${c.amount}</td><td><button onclick="editCollection(${index})">Edit</button> <button onclick="deleteCollection(${index})">Delete</button></td></tr>`; });
+    document.getElementById('totalCollection').innerText=totalCol;
+
+    const expBody=document.querySelector('#expenseTable tbody'); expBody.innerHTML=''; let totalExp=0;
+    expenses.forEach((e,index)=>{ totalExp+=e.amount; expBody.innerHTML+=`<tr><td>${e.name}</td><td>${e.amount}</td><td><button onclick="editExpense(${index})">Edit</button> <button onclick="deleteExpense(${index})">Delete</button></td></tr>`; });
+    document.getElementById('balance').innerText=totalCol-totalExp;
+}
+
+function updateStudentTables(){
+    const colBody=document.querySelector('#studentCollectionTable tbody'); colBody.innerHTML=''; let totalCol=0;
+    collections.forEach(c=>{ totalCol+=c.amount; colBody.innerHTML+=`<tr><td>${c.date}</td><td>${c.student}</td><td>${c.amount}</td></tr>`; });
+    document.getElementById('studentTotalCollection').innerText=totalCol;
+
+    const expBody=document.querySelector('#studentExpenseTable tbody'); expBody.innerHTML=''; let totalExp=0;
+    expenses.forEach(e=>{ totalExp+=e.amount; expBody.innerHTML+=`<tr><td>${e.name}</td><td>${e.amount}</td></tr>`; });
+    document.getElementById('studentBalance').innerText=totalCol-totalExp;
+}
+
+if(collections.length>0 || expenses.length>0){ updateTables(); updateStudentTables(); }
+</script>
+
+</body>
+</html>
